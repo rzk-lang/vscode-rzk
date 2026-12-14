@@ -17,6 +17,7 @@ Features:
 5. Automatic typechecking for all files listed in `rzk.yaml`, with a progress indicator.
 6. Automatic code formatting on save (can be disabled via the `rzk.format.enable` setting).
 7. Code navigation across the project: hover, go to definition and references, and workspace symbol search (<kbd>CTRL + T</kbd> on Windows/Linux, <kbd>⌘ + T</kbd> on macOS).
+8. A choice between the classic and normalisation-by-evaluation checkers via the `rzk.lsp.checker` setting (requires an Rzk version with `rzk lsp --checker` support).
 
 See [Changelog](CHANGELOG.md) for recent updated and changes.
 
@@ -37,7 +38,7 @@ include:
   - 'src/**/*.rzk.md'
 ```
 
-Typechecking takes place automatically once the project is first opened and upon _saving_ changes to any of the source files or the configuration file.
+Typechecking takes place automatically once the project is first opened and upon _saving_ changes to any of the source files or the configuration file. Both checkers allow unsolved holes and report their goals as diagnostics.
 
 ## Configuration
 
@@ -51,4 +52,5 @@ The currently available settings are:
 | `rzk.manageInstallation`         | `string`  | `"auto"`      | Whether the extension should install and update its own copy of `rzk`. `"auto"` installs `rzk` only when it cannot be found on the system; `"always"` uses an extension-managed (automatically updated) `rzk` even when `rzk` is available in `PATH`; `"never"` never downloads `rzk`. |
 | `rzk.fetchPrereleases`           | `boolean` | `false`       | If true, will include releases marked as \"pre-release\" on GitHub when fetching the latest binaries.                                                                                                                        |
 | `rzk.format.enable`              | `boolean` | `true`        | Enable the Rzk formatter (provided via LSP). Disable to opt out of formatting on save.                                                                                                                                       |
+| `rzk.lsp.checker`                | `string`  | `"default"`   | Checker used by the language server: `"default"` passes no flag, `"classic"` passes `--checker=classic`, and `"nbe"` passes `--checker=nbe`. Changing this setting restarts the server. The explicit choices require an Rzk version with `rzk lsp --checker` support.               |
 | `rzk.updateCheckIntervalMinutes` | `number`  | `60`          | How often (in minutes) to check GitHub for new releases of `rzk`. Only applies to extension-managed installations; set to `0` to disable periodic checks. You can always trigger a check via the `Rzk: Check for updates` command. |

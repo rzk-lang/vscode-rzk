@@ -4,6 +4,13 @@ All notable changes to the "rzk-1-experimental-highlighting" extension will be d
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
+## Unreleased
+
+- Add the `rzk.lsp.checker` setting to select the classic or NbE checker for
+  the language server. The default leaves the choice to Rzk and passes no new
+  flags, preserving compatibility with released Rzk versions. Changing the
+  setting restarts the language server automatically.
+
 ## v0.6.1 - 2026-07-25
 
 This release updates the grammar to match `rzk` v0.11.1, which adds higher

@@ -192,6 +192,21 @@
           "default": true,
           "description": "Enable the Rzk formatter"
         },
+        "rzk.lsp.checker": {
+          "type": "string",
+          "enum": [
+            "default",
+            "classic",
+            "nbe"
+          ],
+          "enumDescriptions": [
+            "Use Rzk's default checker without passing a --checker flag.",
+            "Use the original checker (--checker=classic).",
+            "Use the normalisation-by-evaluation checker (--checker=nbe)."
+          ],
+          "default": "default",
+          "description": "Checker used by the Rzk language server. Changing this setting restarts the server. Selecting classic or nbe requires an Rzk version that supports rzk lsp --checker."
+        },
         "rzk.path": {
           "type": "string",
           "default": "",

@@ -22,3 +22,12 @@ export function getConfiguredRzkPath(): string {
   // Using `||` and not `??` to handle the empty string (the default value) as well
   return vscode.workspace.getConfiguration().get<string>('rzk.path') || '';
 }
+
+export function getLanguageServerArgs(): string[] {
+  const checker = vscode.workspace
+    .getConfiguration()
+    .get<string>('rzk.lsp.checker');
+  return checker === 'classic' || checker === 'nbe'
+    ? ['lsp', `--checker=${checker}`]
+    : ['lsp'];
+}

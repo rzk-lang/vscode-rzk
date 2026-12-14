@@ -8,11 +8,15 @@ import {
   installRzkIfNotExists,
 } from './installRzk';
 import {
+  Executable,
   LanguageClient,
   LanguageClientOptions,
-  ServerOptions,
 } from 'vscode-languageclient/node';
-import { getConfiguredRzkPath, getManageInstallation } from './config';
+import {
+  getConfiguredRzkPath,
+  getLanguageServerArgs,
+  getManageInstallation,
+} from './config';
 
 const binExtension = process.platform === 'win32' ? '.exe' : '';
 
@@ -120,15 +124,33 @@ export function activate(context: vscode.ExtensionContext) {
   });
 
   let client: LanguageClient;
+  let serverOptions: { run: Executable; debug: Executable } | undefined;
+
+  const restartLspServer = async () => {
+    try {
+      if (serverOptions) {
+        const args = getLanguageServerArgs();
+        serverOptions.run.args = args;
+        serverOptions.debug.args = args;
+      }
+      await client?.restart();
+      output.appendLine('Language server restarted successfully');
+    } catch (e) {
+      output.appendLine(
+        'Error restarting language server: ' + JSON.stringify(e)
+      );
+    }
+  };
+
   if (rzkPath) {
-    let serverOptions: ServerOptions = {
+    serverOptions = {
       run: {
         command: rzkPath,
-        args: ['lsp'],
+        args: getLanguageServerArgs(),
       },
       debug: {
         command: rzkPath,
-        args: ['lsp'],
+        args: getLanguageServerArgs(),
       },
     };
 
@@ -203,7 +225,14 @@ export function activate(context: vscode.ExtensionContext) {
         output.appendLine('Language server error: ' + JSON.stringify(e));
       });
 
-    context.subscriptions.push(client);
+    context.subscriptions.push(
+      client,
+      vscode.workspace.onDidChangeConfiguration(async (event) => {
+        if (event.affectsConfiguration('rzk.lsp.checker')) {
+          await restartLspServer();
+        }
+      })
+    );
   }
   // For internal use. I don't see a good reason to expose to the client
   vscode.commands.registerCommand('rzk.stopLspServer', async () => {
@@ -215,14 +244,5 @@ export function activate(context: vscode.ExtensionContext) {
     }
   });
 
-  vscode.commands.registerCommand('rzk.restartLspServer', async () => {
-    try {
-      await client?.restart();
-      output.appendLine('Language server restarted successfully');
-    } catch (e) {
-      output.appendLine(
-        'Error restarting language server: ' + JSON.stringify(e)
-      );
-    }
-  });
+  vscode.commands.registerCommand('rzk.restartLspServer', restartLspServer);
 }
